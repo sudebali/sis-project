@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# stop.sh - Stops and removes the SIS containers and network
-# (the database volume is kept; use reset.sh to remove it)
+# stop.sh - Stops and removes the SIS containers and network.
+# The database volume is kept (use reset.sh to remove it).
+# Safe to run multiple times (idempotent).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -26,7 +27,25 @@ fi
 # shellcheck source=/dev/null
 source "$ENV_FILE"
 
-log "TODO: stop and remove application container '${APP_CONTAINER}'"
-log "TODO: stop and remove PostgreSQL container '${DB_CONTAINER}'"
-log "TODO: remove Docker network '${NETWORK_NAME}'"
+remove_container() {
+  local name="$1"
+  if [ -n "$(docker ps -aq -f "name=^${name}$")" ]; then
+    docker rm -f "$name" >/dev/null
+    log "Removed container '$name'"
+  else
+    log "Container '$name' not found (skipping)"
+  fi
+}
+
+remove_container "$APP_CONTAINER"
+remove_container "$DB_CONTAINER"
+
+if docker network inspect "$NETWORK_NAME" >/dev/null 2>&1; then
+  docker network rm "$NETWORK_NAME" >/dev/null
+  log "Removed network '$NETWORK_NAME'"
+else
+  log "Network '$NETWORK_NAME' not found (skipping)"
+fi
+
+log "Volume '$VOLUME_NAME' is kept. Use reset.sh to delete all data."
 log "Done."
