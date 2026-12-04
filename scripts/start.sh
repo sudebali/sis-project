@@ -79,6 +79,16 @@ until docker exec "$DB_CONTAINER" pg_isready -h localhost -U "$POSTGRES_USER" -d
 done
 log "PostgreSQL is ready"
 
-# 5) Application container (will be added with the Dockerfile, issue #4)
-log "TODO: build and run application image '${APP_IMAGE}:${APP_TAG}'"
-log "Done."
+# 5) Build the application image from our Dockerfile
+log "Building application image '${APP_IMAGE}:${APP_TAG}'..."
+docker build -q -t "${APP_IMAGE}:${APP_TAG}" "$PROJECT_ROOT" >/dev/null
+log "Image '${APP_IMAGE}:${APP_TAG}' is ready"
+
+# 6) Run the application container on the same network
+log "Running application container '$APP_CONTAINER'..."
+docker run --rm \
+  --name "$APP_CONTAINER" \
+  --network "$NETWORK_NAME" \
+  --env-file "$ENV_FILE" \
+  "${APP_IMAGE}:${APP_TAG}" help
+log "Done. System is up."
