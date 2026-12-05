@@ -1,6 +1,9 @@
+#include <exception>
 #include <iostream>
 #include <map>
 #include <string>
+
+#include "Database.hpp"
 
 static void printUsage() {
     std::cout << "Student Information System (sis)\n\n"
@@ -9,6 +12,7 @@ static void printUsage() {
               << "  sis list\n"
               << "  sis update --id <id> [--name ...] [--surname ...] [--dept ...] [--email ...]\n"
               << "  sis delete --id <id>\n"
+              << "  sis db-check\n"
               << "  sis help\n";
 }
 
@@ -22,6 +26,21 @@ int main(int argc, char* argv[]) {
     if (command == "help" || command == "--help" || command == "-h") {
         printUsage();
         return 0;
+    }
+
+    if (command == "db-check") {
+        try {
+            const DbConfig config = DbConfig::fromEnv();
+            Database db(config);
+            db.ensureSchema();
+            std::cout << "[sis] Connected to database '" << config.dbname
+                      << "' at " << config.host << ":" << config.port << "\n"
+                      << "[sis] Table 'students' is ready\n";
+            return 0;
+        } catch (const std::exception& e) {
+            std::cerr << "Error: " << e.what() << "\n";
+            return 1;
+        }
     }
 
     std::map<std::string, std::string> options;
