@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# sis - runs a Student Information System command inside the application container
+# Usage: ./sis <command> [options]    e.g. ./sis list
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ENV_FILE="$SCRIPT_DIR/.env"
+
+if [ ! -f "$ENV_FILE" ]; then
+  echo "[sis] ERROR: .env file not found. Run: cp .env.example .env" >&2
+  exit 1
+fi
+# shellcheck source=/dev/null
+source "$ENV_FILE"
+
+exec docker run --rm \
+  --network "$NETWORK_NAME" \
+  --env-file "$ENV_FILE" \
+  "${APP_IMAGE}:${APP_TAG}" "$@"
