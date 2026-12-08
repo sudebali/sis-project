@@ -2,6 +2,7 @@
 #include <iomanip>
 #include <iostream>
 #include <map>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -106,8 +107,41 @@ int run(const std::string& command, const Options& options) {
         return 0;
     }
 
-    // update and delete are implemented in the next step
-    std::cout << "[sis] TODO: '" << command << "' not implemented yet\n";
+    if (command == "update") {
+        const int id = parseId(requireOption(options, "id"));
+        StudentUpdate changes;
+        const auto optionalValue = [&](const std::string& key) -> std::optional<std::string> {
+            const auto it = options.find(key);
+            if (it == options.end()) {
+                return std::nullopt;
+            }
+            if (it->second.empty()) {
+                throw std::invalid_argument("--" + key + " cannot be empty");
+            }
+            return it->second;
+        };
+        changes.name = optionalValue("name");
+        changes.surname = optionalValue("surname");
+        changes.department = optionalValue("dept");
+        changes.email = optionalValue("email");
+        if (changes.empty()) {
+            throw std::invalid_argument("nothing to update: give at least one of --name, --surname, --dept, --email");
+        }
+        if (!repo.update(id, changes)) {
+            std::cerr << "Error: student " << id << " not found\n";
+            return 1;
+        }
+        std::cout << "[sis] Student " << id << " updated\n";
+        return 0;
+    }
+
+    // command == "delete"
+    const int id = parseId(requireOption(options, "id"));
+    if (!repo.remove(id)) {
+        std::cerr << "Error: student " << id << " not found\n";
+        return 1;
+    }
+    std::cout << "[sis] Student " << id << " deleted\n";
     return 0;
 }
 
