@@ -13,6 +13,7 @@ fi
 # shellcheck source=/dev/null
 source "$ENV_FILE"
 
+export DOCKER_CLI_HINTS=false
 exec docker run --rm \
   --network "$NETWORK_NAME" \
   --env-file "$ENV_FILE" \
