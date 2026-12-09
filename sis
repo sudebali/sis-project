@@ -13,8 +13,12 @@ fi
 # shellcheck source=/dev/null
 source "$ENV_FILE"
 
+# Log file is written to ./logs/sis.log on the host
+mkdir -p "$SCRIPT_DIR/logs"
+
 export DOCKER_CLI_HINTS=false
 exec docker run --rm \
   --network "$NETWORK_NAME" \
   --env-file "$ENV_FILE" \
+  -v "$SCRIPT_DIR/logs:/var/log/sis" \
   "${APP_IMAGE}:${APP_TAG}" "$@"

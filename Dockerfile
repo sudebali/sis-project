@@ -19,6 +19,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends libpqxx-7.8t64 \
     && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home --shell /usr/sbin/nologin sis
+RUN mkdir -p /var/log/sis && chown sis:sis /var/log/sis
 COPY --from=build /app/build/sis /usr/local/bin/sis
 USER sis
 ENTRYPOINT ["sis"]
