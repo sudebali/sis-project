@@ -10,6 +10,7 @@ WORKDIR /app
 COPY CMakeLists.txt .
 COPY include/ include/
 COPY src/ src/
+COPY tests/ tests/
 RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build
 
 # ---------- Stage 2: runtime (only the binary + runtime library) ----------
