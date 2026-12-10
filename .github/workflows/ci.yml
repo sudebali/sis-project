@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Create .env from example
+        run: cp .env.example .env
+
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh sis
+
+      - name: Make sure docker-compose is not used
+        run: test ! -f docker-compose.yml && test ! -f docker-compose.yaml
+
+      - name: Start system (first run)
+        run: ./scripts/start.sh
+
+      - name: Start system again (idempotency check)
+        run: ./scripts/start.sh
+
+      - name: Unit and integration tests
+        run: ./scripts/test.sh
+
+      - name: CLI smoke test (full CRUD cycle)
+        run: |
+          ./sis add --id 1001 --name Ali --surname Yilmaz --dept CSE --email ali@school.edu
+          ./sis list
+          ./sis update --id 1001 --email ali.yilmaz@school.edu
+          ./sis delete --id 1001
+          ./sis list
+
+      - name: Status
+        run: ./scripts/status.sh
+
+      - name: Stop
+        if: always()
+        run: ./scripts/stop.sh
