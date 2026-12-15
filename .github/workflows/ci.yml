@@ -45,3 +45,7 @@ jobs:
       - name: Stop
         if: always()
         run: ./scripts/stop.sh
+
+      - name: Reset (also removes the volume)
+        if: always()
+        run: ./scripts/reset.sh
